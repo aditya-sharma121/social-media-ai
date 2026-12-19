@@ -3,3 +3,21 @@
 /* PWA install control */
 .top-actions{display:flex;align-items:center;gap:12px}.install{display:flex;align-items:center;gap:6px;background:#2a2036;border:1px solid #60477a;color:#e7d7fa;border-radius:8px;padding:8px 10px;font:600 10px 'DM Sans';cursor:pointer}
 @media(max-width:480px){.top-actions{gap:7px}.beta{display:none}.install{font-size:10px;padding:8px}}
+
+/* Weekly planner and draft editor */
+.caption-title{display:block;color:#d8d1e1;font-size:11px;margin:0 0 10px}
+.caption-title input{display:block;width:100%;margin-top:6px;padding:9px 11px;border:1px solid #373140;border-radius:8px;background:#100e17;color:#f5f1fb;font:12px 'DM Sans'}
+.caption-meta{display:flex;justify-content:space-between;color:#81798a;font-size:10px;margin-top:7px}
+.planner-help{font-size:11px;color:#948b9e;line-height:1.6;margin:-4px 0 14px}
+.planner-list{display:grid;gap:8px}
+.planner-day{display:flex;align-items:flex-start;gap:10px;padding:10px;background:#100e17;border:1px solid #ffffff0b;border-radius:9px}
+.done-toggle{border:0;background:transparent;color:#b98bea;padding:2px;cursor:pointer}
+.planner-copy{min-width:0;flex:1}
+.planner-copy b{display:block;font-size:11px;color:#c9b8df;margin-bottom:5px}
+.planner-copy input{width:100%;border:1px solid transparent;border-radius:5px;background:transparent;color:#d6cfdf;padding:4px;font:11px/1.5 'DM Sans'}
+.planner-copy input:focus{outline:none;border-color:#7554a0;background:#171321}
+.planner-day.is-done .planner-copy input{text-decoration:line-through;color:#82798c}
+.saved-title{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.saved-title small{font-size:9px;color:#81798a}
+.remove{display:grid;place-items:center;padding:6px}
+@media(max-width:480px){.caption-meta{gap:8px}.planner-day{padding:9px}}
