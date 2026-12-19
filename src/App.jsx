@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Sparkles, Copy, Download, WandSparkles, CalendarDays, Hash, Instagram, Facebook, Linkedin, Check, RefreshCw, MessageCircle } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Sparkles, Copy, Download, WandSparkles, CalendarDays, Hash, Instagram, Facebook, Linkedin, MessageCircle, Smartphone } from 'lucide-react';
 
 const examples = {
   Fashion: { hook: 'Your next favourite look is here ✨', benefits: 'Fresh styles, comfortable fits and looks made for every day.', tags: '#FashionIndia #StyleInspo #NewCollection #ShopLocal #EverydayStyle' },
@@ -20,24 +20,31 @@ export default function App() {
   const [tone, setTone] = useState('Friendly');
   const [offer, setOffer] = useState('');
   const [caption, setCaption] = useState('');
-  const [saved, setSaved] = useState(() => JSON.parse(localStorage.getItem('smai-drafts') || '[]'));
+  const [saved, setSaved] = useState(() => { try { return JSON.parse(localStorage.getItem('smai-drafts') || '[]'); } catch { return []; } });
   const [notice, setNotice] = useState('');
+  const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const handler = event => { event.preventDefault(); setInstallPrompt(event); };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
 
   const generated = useMemo(() => {
     const base = examples[category];
     const name = business.trim() || 'Our business';
     const item = product.trim() || 'our latest collection';
-    const line = language === 'English' ? base.hook : language === 'Hindi' ? 'Aapke liye kuch khaas! ✨' : base.hook;
+    const audienceLine = audience.trim() ? (language === 'English' ? `Made especially with ${audience.trim()} in mind. ` : `${audience.trim()} ke liye khaas. `) : '';
     const toneLine = tone === 'Professional' ? 'Discover a thoughtful choice, made with quality and care.' : tone === 'Energetic' ? 'Ready to try something amazing? Let’s go! 🚀' : base.benefits;
+    const hook = language === 'English' ? base.hook : language === 'Hindi' ? 'Aapke liye kuch khaas! ✨' : base.hook;
+    const action = platform === 'LinkedIn' ? 'Connect with us to know more.' : platform === 'WhatsApp' ? 'WhatsApp par message karein!' : 'Message us to know more!';
+    const offerLine = offer.trim() ? (language === 'English' ? `\n\nSpecial offer: ${offer.trim()}` : `\n\nKhaas offer: ${offer.trim()}`) : '';
     return language === 'English'
-      ? `${line}\n\nDiscover ${item} at ${name}. ${toneLine}${offer ? `\n\nSpecial: ${offer}` : ''}\n\nMessage us to know more!\n\n${base.tags}`
-      : `${line}\n\n${name} par dekhiye ${item}. ${toneLine}${offer ? `\n\nSpecial offer: ${offer}` : ''}\n\nDetails ke liye DM karein!\n\n${base.tags}`;
-  }, [business, category, product, language, tone, offer]);
+      ? `${hook}\n\nDiscover ${item} at ${name}. ${audienceLine}${toneLine}${offerLine}\n\n${action}\n\n${base.tags}`
+      : `${hook}\n\n${name} par dekhiye ${item}. ${audienceLine}${toneLine}${offerLine}\n\n${action}\n\n${base.tags}`;
+  }, [business, category, product, audience, platform, language, tone, offer]);
 
-  function generate() {
-    setCaption(generated);
-    setNotice('Draft ready — edit it before posting.');
-  }
+  function generate() { setCaption(generated); setNotice('Draft ready — edit it before posting.'); }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); setNotice('Copied to clipboard!'); }
     catch { setNotice('Copy not available in this browser. Select the text to copy.'); }
@@ -53,12 +60,18 @@ export default function App() {
     const url = URL.createObjectURL(blob); const a = document.createElement('a');
     a.href = url; a.download = 'social-media-caption.txt'; a.click(); URL.revokeObjectURL(url);
   }
+  async function install() {
+    if (!installPrompt) { setNotice('After deployment, open the site in Chrome and use the browser menu → Add to Home screen.'); return; }
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  }
   function remove(id) {
     const next = saved.filter(x => x.id !== id); setSaved(next); localStorage.setItem('smai-drafts', JSON.stringify(next));
   }
 
   return <main className="shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Sparkles size={19}/></span> SocialMedia<span>AI</span></a><span className="beta">CONTENT STUDIO · MVP</span></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Sparkles size={19}/></span> SocialMedia<span>AI</span></a><div className="top-actions"><span className="beta">CONTENT STUDIO · MVP</span><button className="install" onClick={install}><Smartphone size={14}/> Install App</button></div></header>
     <section className="hero"><div className="eyebrow"><span className="dot"/> YOUR BUSINESS, YOUR VOICE</div><h1>Make content.<br/><em>Grow your brand.</em></h1><p>Create a social post draft, discover content ideas and keep your work in one simple studio.</p></section>
     <div className="layout">
       <section className="panel form-panel"><div className="panel-head"><div><div className="eyebrow">01 / YOUR DETAILS</div><h2>Tell us about your post</h2></div><WandSparkles size={22}/></div>
@@ -72,8 +85,8 @@ export default function App() {
         <p className="fine">This first version uses built-in writing templates. It does not call an AI service yet.</p>
       </section>
       <section className="right-col">
-        <div className="panel preview"><div className="panel-head"><div><div className="eyebrow">02 / YOUR CONTENT</div><h2>Post preview</h2></div><span className="platform"><Instagram size={15}/>{platform}</span></div>
-          {caption ? <><div className="caption">{caption}</div><div className="actions"><button className="secondary" onClick={()=>copy(caption)}><Copy size={15}/> Copy</button><button className="secondary" onClick={save}>Save draft</button><button className="secondary" onClick={download}><Download size={15}/> Download</button></div></> : <div className="empty"><div className="empty-icon"><MessageCircle size={25}/></div><b>Your next post starts here</b><span>Fill in your business details and tap Generate post draft.</span></div>}
+        <div className="panel preview"><div className="panel-head"><div><div className="eyebrow">02 / YOUR CONTENT</div><h2>Post preview</h2></div><span className="platform">{platform === 'Instagram' ? <Instagram size={15}/> : platform === 'Facebook' ? <Facebook size={15}/> : platform === 'LinkedIn' ? <Linkedin size={15}/> : <MessageCircle size={15}/>} {platform}</span></div>
+          {caption ? <><div className="caption" contentEditable suppressContentEditableWarning onBlur={e=>setCaption(e.currentTarget.innerText)}>{caption}</div><div className="actions"><button className="secondary" onClick={()=>copy(caption)}><Copy size={15}/> Copy</button><button className="secondary" onClick={save}>Save draft</button><button className="secondary" onClick={download}><Download size={15}/> Download</button></div></> : <div className="empty"><div className="empty-icon"><MessageCircle size={25}/></div><b>Your next post starts here</b><span>Fill in your business details and tap Generate post draft.</span></div>}
           {notice && <p className="notice">{notice}</p>}
         </div>
         <div className="panel ideas"><div className="panel-head"><div><div className="eyebrow">03 / STAY CONSISTENT</div><h2><CalendarDays size={19}/> 7 content ideas</h2></div></div><div className="idea-list">{ideas.map((idea,i)=><div className="idea" key={idea}><span>0{i+1}</span>{idea}</div>)}</div></div>
